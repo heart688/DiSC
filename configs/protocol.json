@@ -1,0 +1,37 @@
+{
+  "ratio": 0.005,
+  "model_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "rng_seed": 24681357,
+  "validate_every": 5,
+  "eval_batch": 8,
+  "target_channel": 0,
+  "lookback": 12,
+  "horizon": 12,
+  "node_embedding": 32,
+  "upstream": {
+    "repository": "https://github.com/kbrother/STemDist.git",
+    "revision": "c2e96ea60996e7c1081b9b06e470d17c76b883b2",
+    "files": {
+      "util.py": "a44adc2f7e9347556ca94eb0bd3d5c325d082f08068430281c177819b0928d5b",
+      "model/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "model/mtgnn.py": "ea75927aa0dc95a969877283e10ab11309cb23d6ddac84068aa61840575f1c2f",
+      "model/layers.py": "701fbb8fa0e41cbc13f700e80ce91f3d97a947610f0d305ed2fe5a645c092346",
+      "model/node_embed.py": "b1d63a42c41aa0553cf99347cae1524d5baa5449ed222148d27a8d4fbcecd36f"
+    }
+  },
+  "domains": [
+    "GBA",
+    "GLA",
+    "CA",
+    "ERA5",
+    "CAMS"
+  ],
+  "experiment": "DiSC 0.5% main table",
+  "outer_rounds": 0
+}

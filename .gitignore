@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+upstream/
+official/
+data/
+runs/
+*.npz
+*.npy
+*.pt
+*.st187
+*.st235
+*.st263
+.DS_Store

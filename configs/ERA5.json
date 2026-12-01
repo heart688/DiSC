@@ -1,0 +1,62 @@
+{
+  "family": "climate",
+  "nodes": 6561,
+  "target": "10U",
+  "dtype": "float32",
+  "partitions": {
+    "train": {
+      "windows": 1282,
+      "sha256": "e57f58f3f8564016b8d97ab874c99292521bffe23e5662b46ab0f0e375a84109"
+    },
+    "val": {
+      "windows": 428,
+      "sha256": "4c005cb8877c87d77c4da262ebaa7f46820c3f7562d118e1946c74366b917424"
+    },
+    "test": {
+      "windows": 427,
+      "sha256": "47b622ef64106cc0a5b48e9c05d50cd4ce2b5e092d20707f4c4c0564cada5676"
+    }
+  },
+  "test_support": 33618480,
+  "source_features": 6,
+  "features": 1,
+  "main_builds": [
+    1,
+    3,
+    4
+  ],
+  "downstream": {
+    "shape": [
+      128,
+      328
+    ],
+    "epochs": 100,
+    "lr": 0.001
+  },
+  "reference_builds": {
+    "0": {
+      "members_sha256": "e9391d80f4fab7139a6962fdfdc55fb8a3506812f17a6d9fd7f9de2ede3637b3",
+      "candidate_sha256": "0d235935e2b5876bafbec0e7252ae7f3677f331f2c8aaa8747050f1c6eb8dce8",
+      "base_sha256": "a3992206688cf336fdcee5da03155c542a63e1e0678d53bb4f46f291d79fab01",
+      "patch_sha256": "25923c5f760a4d6072822888c0043e26228380c03f2c3bbe27ebb11eae4b12aa"
+    },
+    "1": {
+      "members_sha256": "cfbc98593884b3dbdb4d6c9da62b50eec8ea8c98f964583dfbdac7e082c79120",
+      "candidate_sha256": "1c23ec5685aeac4dab412a9e37e1c5ad8429986f5dea11887be0223911a04fae"
+    },
+    "2": {
+      "members_sha256": "16d35f6283d52f510c9ce5df51bb0dbed9f2770d03f80781d1109d84aa8198bb",
+      "candidate_sha256": "e149ae56cf259ecae9dc661bfa70606cae3cbe84f5fa72ca803b2c8cc33d4247"
+    },
+    "3": {
+      "members_sha256": "acb3388ed64f8f663fb94785bae5a77d5da0f15627d7d3fcac2f06fc3f0dbecd",
+      "candidate_sha256": "44118298ea9d25c0c6af70a4d17768db24177906a6b1bab3fa6bc6abbb5d0495"
+    },
+    "4": {
+      "members_sha256": "6a45b121468ae19254c94f3f5b967dbe587a7696709ad0d279b973af6321e2dc",
+      "candidate_sha256": "cdd80d1974fd1f1aeef685c67f0cf3d0232cdff33a00d0e155b9584717f19c19"
+    }
+  },
+  "inference_graph_sha256": "de89106b5f9d1d3942f8a9208560acd2a5d9c5b42a0eb1bd6ddc5e77c0b6b47a",
+  "validation_support": 33697260
+}
