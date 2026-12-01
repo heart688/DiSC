@@ -1,74 +1,67 @@
 # DiSC
 
-**Distillation-free condensation for spatiotemporal forecasting.**
+**Distillation-Free Condensation of Large-Scale Spatiotemporal Datasets**
 
-DiSC turns large traffic and weather records into compact training datasets. A forecaster learns from group histories and observed futures, then makes predictions at every original location.
+DiSC builds a condensed training set directly from observations. DARE uses observed changes to refine spatial groups. CARE encodes shared histories, and the target corrections recover each group’s observed mean forecast targets.
 
-## 📚 What's inside
+## Quick start on CPU
 
-- [DiSC](disc/) contains the compressor and decoder.
-- [Main-table configurations](configs/) set the data splits, window budgets, build seeds and MTGNN settings.
-- [Reference results](reference_main_table.csv) give the DiSC errors and CPU construction times reported in the paper.
-- The CPU smoke test walks through a small traffic example and a small gridded example.
-
-## 🧩 How DiSC works
-
-1. **DARE** refines the initial location groups. It accepts a split paired with a merge when the exchange better preserves future changes in both halves of the training period.
-2. **CARE** encodes each pair of split groups in shared and difference coordinates so their common history can be stored once.
-3. The target correction retains each group's observed mean future at the selected forecast times. Decoding restores these targets exactly.
-
-## 🚀 Getting started
-
-Use Python 3.10 and Git. From the repository root, run
+With Python 3.10 and Git installed, run the following commands on Linux. The smoke test generates its own traffic and gridded data, builds and decodes each dataset, and trains and scores a small MTGNN on CPU.
 
 ```sh
-python -m venv .venv
-source .venv/bin/activate
+git clone https://github.com/heart688/DiSC.git
+cd DiSC
+python3.10 -m venv .venv/cpu
+source .venv/cpu/bin/activate
+python -m pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
 python -m disc upstream
 python -m disc smoke
 ```
 
-The smoke test builds and decodes both toy datasets, trains MTGNN and scores the validation-selected checkpoints. The `upstream` command fetches the pinned STemDist checkout used for clustering and MTGNN. [STemDist repository](https://github.com/kbrother/STemDist/tree/c2e96ea60996e7c1081b9b06e470d17c76b883b2)
+`upstream` fetches the [pinned STemDist revision](https://github.com/kbrother/STemDist/tree/c2e96ea60996e7c1081b9b06e470d17c76b883b2) used for initial grouping and MTGNN.
 
-For the main-table runs, use an NVIDIA GPU. The reference runs used an A100 with PyTorch 2.1.2 and CUDA 12.1. Install the CUDA wheel before installing the requirements.
+## Build and decode a benchmark dataset on CPU
+
+Download the [official benchmark splits](https://github.com/kbrother/STemDist/tree/c2e96ea60996e7c1081b9b06e470d17c76b883b2#real-world-datasets-which-we-used). Place each archive at `official/<dataset>.zip`, or put `train.npz`, `val.npz`, and `test.npz` in `official/<dataset>/`. For example, with `official/GBA.zip`, run
 
 ```sh
-python -m pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cu121
+python -m disc prepare GBA train --source official/GBA.zip
+python -m disc cpu-cost GBA
+python -m disc decode runs/formal/cpu-cost/GBA/base.st187 \
+  runs/formal/cpu-cost/GBA/target.st235 --output runs/gba_decoded.pt
 ```
 
-## 🗂️ Prepare the data
+The decoded file contains historical inputs `x`, observed group targets `y`, and group populations `w`. The CPU receipt at `runs/formal/cpu-cost/GBA/cpu_build.json` records `construction_seconds` and the combined file size, `delivery_bytes`.
 
-Download the official splits for GBA, GLA, CA, ERA5 and CAMS. Put each dataset's original `train.npz`, `val.npz` and `test.npz` in `official/<dataset>/`, or put the original archive at `official/<dataset>.zip`. DiSC takes channel 0 from these files for the main accuracy runs. The targets are traffic flow, ERA5 10U and CAMS CO. [Official dataset downloads](https://github.com/kbrother/STemDist/tree/c2e96ea60996e7c1081b9b06e470d17c76b883b2#real-world-datasets-which-we-used)
+## Reproduce the DiSC results in the main accuracy table
 
-## 🏋️ Run the main table
+From the repository root, use a separate environment for the paper’s MTGNN evaluation. The reference runs used an NVIDIA A100, PyTorch 2.1.2, and CUDA 12.1.
 
 ```sh
+python3.10 -m venv .venv/cuda
+source .venv/cuda/bin/activate
+python -m pip install torch==2.1.2 --index-url https://download.pytorch.org/whl/cu121
+python -m pip install -r requirements.txt
+python -m disc upstream
 python -m disc --device cuda:0 main-table --source official
 ```
 
-This runs DiSC at **0.5% nominal retention** on all five datasets. Each dataset uses three configured builds and five MTGNN seeds per build. The runner selects each checkpoint by validation RRMSE and then reports official test RMAE and RRMSE. The summary is written to `runs/formal/main_table.csv`, with individual scores in the companion JSON file.
+The runner uses three builds per dataset and five MTGNN initializations per build at 0.5% nominal retention. It selects checkpoints by validation RRMSE and evaluates RMAE and RRMSE on the official test splits. The five-dataset summary is written to `runs/formal/main_table.csv` and the individual scores to `runs/formal/main_table.json`.
 
-Add `--domain GBA` to run one dataset. The command also measures one CPU build per dataset for the timing row. Those timed builds use one input feature for traffic and six for ERA5 and CAMS. Add `--skip-cpu-cost` to run the accuracy evaluation alone.
+- Use `--domain GBA` to run one dataset, or `--skip-cpu-cost` to skip the separate CPU construction measurement.
+- Accuracy runs use the target channel on all five datasets. CPU construction measurements use one feature on GBA, GLA, and CA, and six on ERA5 and CAMS.
+- [Reference results](reference_main_table.csv) give the reported mean errors, sample standard deviations, and CPU construction times. [Configurations](configs/) specify the splits, budgets, build seeds, and reference hashes for each dataset.
 
-## 📦 Build and decode a dataset
-
-To build the GBA training set for build seed 0, run
+### Run a single build and initialization
 
 ```sh
-python -m disc prepare GBA train --source official/GBA
+python -m disc prepare GBA train --source official/GBA.zip
 python -m disc --device cuda:0 build GBA 0
-python -m disc decode runs/formal/GBA/b0/build/base.st187 \
-  runs/formal/GBA/b0/build/target.st235 --output runs/gba_decoded.pt
+python -m disc prepare GBA val --source official/GBA.zip
+python -m disc --device cuda:0 train GBA 0 0
+python -m disc prepare GBA test --source official/GBA.zip
+python -m disc --device cuda:0 score GBA 0 0
 ```
 
-The decoded file contains `x` for the 12-step histories, `y` for the 12-step targets and `w` for the group populations. Pass `--initial-labels FILE` to `build` to reuse the saved initial groups for a paper build. Use `python -m disc cpu-cost GBA` for a CPU build. Its compact files are in `runs/formal/cpu-cost/GBA/`.
-
-To train and score one model on that build, run
-
-```sh
-python -m disc prepare GBA val --source official/GBA
-python -m disc train GBA 0 0
-python -m disc prepare GBA test --source official/GBA
-python -m disc score GBA 0 0
-```
+The formal build computes initial groups from the training split and checks them against the configured hashes. If you already have the matching archived assignments, `build --initial-labels FILE.npy` can reuse them.
